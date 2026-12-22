@@ -22,21 +22,64 @@
       <button id="exploreBtn">EXPLORER SUNCOAST →</button>
     </section>
 
+    <!-- PLAYER AUTHENTICATION -->
+    <section class="dashboard" id="account">
+      <h2>ESPACE JOUEUR</h2>
+
+      <div id="authSection">
+        <p>Crée ton compte ou connecte-toi pour retrouver ta progression.</p>
+
+        <form id="authForm">
+          <label for="authEmail">Adresse e-mail</label>
+          <input
+            type="email"
+            id="authEmail"
+            placeholder="ton@email.com"
+            autocomplete="email"
+            required
+          >
+
+          <label for="authPassword">Mot de passe</label>
+          <input
+            type="password"
+            id="authPassword"
+            placeholder="Mot de passe"
+            autocomplete="current-password"
+            minlength="8"
+            required
+          >
+
+          <button type="submit" id="loginBtn">SE CONNECTER</button>
+          <button type="button" id="signupBtn">CRÉER UN COMPTE</button>
+        </form>
+      </div>
+
+      <div id="playerSection" hidden>
+        <h3 id="playerUsername">JOUEUR</h3>
+        <p id="playerEmail"></p>
+        <button type="button" id="logoutBtn">SE DÉCONNECTER</button>
+      </div>
+
+      <p id="authMessage" role="status" aria-live="polite"></p>
+    </section>
+
     <section class="dashboard">
       <h2>TABLEAU DE BORD</h2>
 
       <div class="stats">
         <article>
           <small>JOUEUR</small>
-          <h3>NEW CITIZEN</h3>
+          <h3 id="playerStat">NEW CITIZEN</h3>
         </article>
+
         <article>
           <small>ARGENT</small>
-          <h3>$ 0</h3>
+          <h3 id="balanceStat">100 000 Z$</h3>
         </article>
+
         <article>
           <small>GARAGE</small>
-          <h3>0 VÉHICULE</h3>
+          <h3 id="garageStat">0 VÉHICULE</h3>
         </article>
       </div>
 
