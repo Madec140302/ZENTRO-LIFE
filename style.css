@@ -327,3 +327,107 @@ footer {
     line-height: 1.6;
   }
 }
+
+/* =========================================
+   ZENTRO LIFE - PLAYER AUTHENTICATION
+========================================= */
+
+#account {
+  margin-top: 20px;
+}
+
+#account #authSection,
+#account #playerSection {
+  max-width: 650px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+#account #authSection > p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+#authForm {
+  display: grid;
+  gap: 12px;
+}
+
+#authForm label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+#authForm input {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px;
+  background: #090b10;
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-size: 15px;
+  outline: none;
+}
+
+#authForm input:focus {
+  border-color: var(--pink);
+}
+
+#authForm button,
+#logoutBtn {
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 13px 18px;
+  background: var(--pink);
+  color: white;
+  border: none;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+#authForm button:hover,
+#logoutBtn:hover {
+  background: #ff70aa;
+  transform: translateY(-2px);
+}
+
+#authForm #signupBtn {
+  background: transparent;
+  border: 1px solid var(--pink);
+  color: var(--pink);
+}
+
+#authForm #signupBtn:hover {
+  background: var(--pink);
+  color: white;
+}
+
+#playerSection h3 {
+  color: var(--pink);
+  margin-bottom: 12px;
+}
+
+#playerSection p {
+  color: var(--muted);
+  margin-bottom: 15px;
+}
+
+#authMessage {
+  margin-top: 18px;
+  color: var(--pink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  #account #authSection,
+  #account #playerSection {
+    padding: 20px;
+  }
+}
