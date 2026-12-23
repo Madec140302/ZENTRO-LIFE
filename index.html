@@ -54,15 +54,71 @@
         </form>
       </div>
 
+      <!-- CONNECTED PLAYER -->
       <div id="playerSection" hidden>
         <h3 id="playerUsername">JOUEUR</h3>
         <p id="playerEmail"></p>
+
+        <!-- CHARACTER CREATOR -->
+        <section id="characterCreator" hidden>
+          <h2>CRÉATION DU PERSONNAGE</h2>
+
+          <p>
+            Bienvenue à SUNCOAST ! Crée ton identité et choisis ton style.
+          </p>
+
+          <div id="characterPreview" aria-live="polite">
+            <div id="characterAvatar">👤</div>
+            <h3 id="characterName">TON PERSONNAGE</h3>
+            <p id="characterDescription">
+              Génère ton apparence pour commencer.
+            </p>
+          </div>
+
+          <div class="character-options">
+            <label for="characterGender">GENRE DU PERSONNAGE</label>
+            <select id="characterGender">
+              <option value="male">Masculin</option>
+              <option value="female">Féminin</option>
+            </select>
+
+            <label for="characterStyle">STYLE VESTIMENTAIRE</label>
+            <select id="characterStyle">
+              <option value="streetwear">Streetwear</option>
+              <option value="luxury">Luxe</option>
+              <option value="casual">Casual</option>
+              <option value="sport">Sport</option>
+              <option value="elegant">Élégant</option>
+            </select>
+
+            <button type="button" id="generateCharacterBtn">
+              GÉNÉRER MON APPARENCE
+            </button>
+
+            <button type="button" id="saveCharacterBtn">
+              VALIDER MON PERSONNAGE
+            </button>
+          </div>
+        </section>
+
+        <!-- SAVED CHARACTER -->
+        <section id="savedCharacter" hidden>
+          <h2>MON PERSONNAGE</h2>
+          <div id="savedCharacterAvatar">👤</div>
+          <h3 id="savedCharacterName"></h3>
+          <p id="savedCharacterDescription"></p>
+          <button type="button" id="editCharacterBtn">
+            MODIFIER MON PERSONNAGE
+          </button>
+        </section>
+
         <button type="button" id="logoutBtn">SE DÉCONNECTER</button>
       </div>
 
       <p id="authMessage" role="status" aria-live="polite"></p>
     </section>
 
+    <!-- PLAYER DASHBOARD -->
     <section class="dashboard">
       <h2>TABLEAU DE BORD</h2>
 
