@@ -1,41 +1,64 @@
 
-/* ============================================
-   ZENTRO LIFE
-   JavaScript + Supabase Authentication
-   Version 0.2
-============================================ */
+/* =========================================
+   ZENTRO LIFE - SCRIPT PRINCIPAL
+   Version 0.3
+========================================= */
 
-"use strict";
+const APP_VERSION = "0.3";
 
-// ============================================
-// DOM ELEMENTS
-// ============================================
+// -----------------------------------------
+// ELEMENTS DE L'INTERFACE
+// -----------------------------------------
 
 const notification = document.getElementById("notification");
 const exploreButton = document.getElementById("exploreBtn");
-const serviceButtons = document.querySelectorAll(".modules button");
 
+const authSection = document.getElementById("authSection");
+const playerSection = document.getElementById("playerSection");
 const authForm = document.getElementById("authForm");
 const authEmail = document.getElementById("authEmail");
 const authPassword = document.getElementById("authPassword");
 const loginButton = document.getElementById("loginBtn");
 const signupButton = document.getElementById("signupBtn");
 const logoutButton = document.getElementById("logoutBtn");
-
-const authSection = document.getElementById("authSection");
-const playerSection = document.getElementById("playerSection");
 const authMessage = document.getElementById("authMessage");
 
 const playerUsername = document.getElementById("playerUsername");
 const playerEmail = document.getElementById("playerEmail");
 const playerStat = document.getElementById("playerStat");
 const balanceStat = document.getElementById("balanceStat");
+const garageStat = document.getElementById("garageStat");
 
-// ============================================
-// NOTIFICATION SYSTEM
-// ============================================
+// Créateur de personnage
+const characterCreator = document.getElementById("characterCreator");
+const characterAvatar = document.getElementById("characterAvatar");
+const characterName = document.getElementById("characterName");
+const characterDescription = document.getElementById("characterDescription");
+const characterGender = document.getElementById("characterGender");
+const characterStyle = document.getElementById("characterStyle");
+const generateCharacterButton = document.getElementById("generateCharacterBtn");
+const saveCharacterButton = document.getElementById("saveCharacterBtn");
 
-let notificationTimer = null;
+// Personnage sauvegardé
+const savedCharacter = document.getElementById("savedCharacter");
+const savedCharacterAvatar = document.getElementById("savedCharacterAvatar");
+const savedCharacterName = document.getElementById("savedCharacterName");
+const savedCharacterDescription = document.getElementById("savedCharacterDescription");
+const editCharacterButton = document.getElementById("editCharacterBtn");
+
+// -----------------------------------------
+// VARIABLES
+// -----------------------------------------
+
+let supabase = null;
+let currentUser = null;
+let currentProfile = null;
+let currentAppearance = null;
+let isSavingCharacter = false;
+
+// -----------------------------------------
+// NOTIFICATIONS
+// -----------------------------------------
 
 function showNotification(message) {
   if (!notification) return;
@@ -43,19 +66,518 @@ function showNotification(message) {
   notification.textContent = message;
   notification.classList.add("show");
 
-  if (notificationTimer !== null) {
-    clearTimeout(notificationTimer);
-  }
-
-  notificationTimer = setTimeout(() => {
+  setTimeout(() => {
     notification.classList.remove("show");
-    notificationTimer = null;
   }, 3000);
 }
 
-// ============================================
-// EXPLORE SUNCOAST
-// ============================================
+function showAuthMessage(message, isError = false) {
+  if (!authMessage) return;
+
+  authMessage.textContent = message;
+  authMessage.style.color = isError ? "#ff5c75" : "#ff78ae";
+}
+
+// -----------------------------------------
+// OUTILS
+// -----------------------------------------
+
+function randomItem(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function formatMoney(value) {
+  return `${Number(value || 0).toLocaleString("fr-FR")} Z$`;
+}
+
+function isValidAppearance(appearance) {
+  return (
+    appearance &&
+    typeof appearance === "object" &&
+    ["male", "female"].includes(appearance.gender) &&
+    ["streetwear", "luxury", "casual", "sport", "elegant"].includes(appearance.style)
+  );
+}
+
+// -----------------------------------------
+// GENERATION ALEATOIRE DU PERSONNAGE
+// -----------------------------------------
+
+function generateAppearance(gender, style) {
+  const skinTones = [
+    "Clair",
+    "Mat",
+    "Olive",
+    "Brun",
+    "Foncé"
+  ];
+
+  const hairColors = [
+    "Noir",
+    "Châtain",
+    "Blond",
+    "Brun",
+    "Roux"
+  ];
+
+  const maleHairStyles = [
+    "Dégradé",
+    "Cheveux courts",
+    "Boucles courtes",
+    "Cheveux mi-longs"
+  ];
+
+  const femaleHairStyles = [
+    "Cheveux longs",
+    "Carré",
+    "Queue-de-cheval",
+    "Boucles"
+  ];
+
+  const outfitColors = [
+    "Noir",
+    "Blanc",
+    "Gris",
+    "Beige",
+    "Bleu",
+    "Rouge",
+    "Rose",
+    "Vert"
+  ];
+
+  const accessories = [
+    "Aucun accessoire",
+    "Lunettes de soleil",
+    "Casquette",
+    "Chaîne",
+    "Montre"
+  ];
+
+  return {
+    version: 1,
+    gender,
+    style,
+    skinTone: randomItem(skinTones),
+    hairColor: randomItem(hairColors),
+    hairStyle: randomItem(
+      gender === "male" ? maleHairStyles : femaleHairStyles
+    ),
+    outfitColor: randomItem(outfitColors),
+    accessory: randomItem(accessories)
+  };
+}
+
+// -----------------------------------------
+// DESCRIPTION DU PERSONNAGE
+// -----------------------------------------
+
+function describeAppearance(appearance) {
+  const genderLabel =
+    appearance.gender === "male" ? "Masculin" : "Féminin";
+
+  const styleLabels = {
+    streetwear: "Streetwear",
+    luxury: "Luxe",
+    casual: "Décontracté",
+    sport: "Sport",
+    elegant: "Élégant"
+  };
+
+  return [
+    `Genre : ${genderLabel}`,
+    `Style : ${styleLabels[appearance.style] || appearance.style}`,
+    `Peau : ${appearance.skinTone}`,
+    `Cheveux : ${appearance.hairStyle}, ${appearance.hairColor}`,
+    `Tenue : ${appearance.outfitColor}`,
+    `Accessoire : ${appearance.accessory}`
+  ].join(" • ");
+}
+
+// -----------------------------------------
+// AFFICHAGE DU PERSONNAGE
+// -----------------------------------------
+
+function renderCharacterPreview(appearance) {
+  if (!appearance) return;
+
+  if (characterAvatar) {
+    characterAvatar.textContent =
+      appearance.gender === "male" ? "🧍" : "👩";
+  }
+
+  if (characterName) {
+    characterName.textContent =
+      currentProfile?.username || "Personnage ZENTRO";
+  }
+
+  if (characterDescription) {
+    characterDescription.textContent =
+      describeAppearance(appearance);
+  }
+}
+
+function displaySavedCharacter(appearance) {
+  if (!isValidAppearance(appearance)) return;
+
+  currentAppearance = appearance;
+
+  if (savedCharacterAvatar) {
+    savedCharacterAvatar.textContent =
+      appearance.gender === "male" ? "🧍" : "👩";
+  }
+
+  if (savedCharacterName) {
+    savedCharacterName.textContent =
+      currentProfile?.username || "Personnage ZENTRO";
+  }
+
+  if (savedCharacterDescription) {
+    savedCharacterDescription.textContent =
+      describeAppearance(appearance);
+  }
+
+  if (characterCreator) {
+    characterCreator.hidden = true;
+  }
+
+  if (savedCharacter) {
+    savedCharacter.hidden = false;
+  }
+}
+
+// -----------------------------------------
+// OUVERTURE DU CREATEUR
+// -----------------------------------------
+
+function openCharacterCreator(appearance = null) {
+  if (!characterCreator) return;
+
+  characterCreator.hidden = false;
+
+  if (savedCharacter) {
+    savedCharacter.hidden = true;
+  }
+
+  if (appearance && isValidAppearance(appearance)) {
+    if (characterGender) {
+      characterGender.value = appearance.gender;
+    }
+
+    if (characterStyle) {
+      characterStyle.value = appearance.style;
+    }
+
+    currentAppearance = appearance;
+    renderCharacterPreview(appearance);
+    return;
+  }
+
+  const gender = characterGender?.value || "male";
+  const style = characterStyle?.value || "streetwear";
+
+  currentAppearance = generateAppearance(gender, style);
+  renderCharacterPreview(currentAppearance);
+}
+
+// -----------------------------------------
+// GENERER UN NOUVEAU PERSONNAGE
+// -----------------------------------------
+
+function handleGenerateCharacter() {
+  const gender = characterGender?.value || "male";
+  const style = characterStyle?.value || "streetwear";
+
+  currentAppearance = generateAppearance(gender, style);
+
+  renderCharacterPreview(currentAppearance);
+
+  showNotification("Nouvelle apparence générée !");
+}
+
+// -----------------------------------------
+// SAUVEGARDER LE PERSONNAGE
+// -----------------------------------------
+
+async function handleSaveCharacter() {
+  if (!supabase || !currentUser || !currentAppearance) {
+    showNotification("Impossible de sauvegarder le personnage.");
+    return;
+  }
+
+  if (isSavingCharacter) return;
+
+  if (!isValidAppearance(currentAppearance)) {
+    showNotification("Apparence invalide.");
+    return;
+  }
+
+  isSavingCharacter = true;
+
+  if (saveCharacterButton) {
+    saveCharacterButton.disabled = true;
+    saveCharacterButton.textContent = "SAUVEGARDE...";
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({
+        appearance: currentAppearance
+      })
+      .eq("id", currentUser.id)
+      .select("appearance")
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    currentProfile.appearance = data.appearance;
+
+    displaySavedCharacter(data.appearance);
+
+    showNotification("Personnage sauvegardé !");
+  } catch (error) {
+    console.error("Erreur de sauvegarde du personnage :", error);
+    showNotification("Erreur lors de la sauvegarde.");
+  } finally {
+    isSavingCharacter = false;
+
+    if (saveCharacterButton) {
+      saveCharacterButton.disabled = false;
+      saveCharacterButton.textContent = "SAUVEGARDER MON PERSONNAGE";
+    }
+  }
+}
+
+// -----------------------------------------
+// AFFICHAGE DU COMPTE
+// -----------------------------------------
+
+function displayLoggedOut() {
+  currentUser = null;
+  currentProfile = null;
+  currentAppearance = null;
+
+  if (authSection) authSection.hidden = false;
+  if (playerSection) playerSection.hidden = true;
+
+  if (characterCreator) characterCreator.hidden = true;
+  if (savedCharacter) savedCharacter.hidden = true;
+
+  if (authForm) authForm.reset();
+
+  showAuthMessage("");
+}
+
+function displayLoggedIn(user, profile) {
+  currentUser = user;
+  currentProfile = profile;
+
+  if (authSection) authSection.hidden = true;
+  if (playerSection) playerSection.hidden = false;
+
+  if (playerUsername) {
+    playerUsername.textContent = profile.username || "Zentro_Player";
+  }
+
+  if (playerEmail) {
+    playerEmail.textContent = user.email || "";
+  }
+
+  if (playerStat) {
+    playerStat.textContent = `Niveau ${profile.level || 1}`;
+  }
+
+  if (balanceStat) {
+    balanceStat.textContent = formatMoney(profile.balance);
+  }
+
+  if (garageStat) {
+    garageStat.textContent = "0 véhicule";
+  }
+
+  if (isValidAppearance(profile.appearance)) {
+    displaySavedCharacter(profile.appearance);
+  } else {
+    openCharacterCreator();
+    showNotification("Crée ton personnage pour commencer !");
+  }
+}
+
+// -----------------------------------------
+// CHARGEMENT DU PROFIL
+// -----------------------------------------
+
+async function loadPlayerProfile(user) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("username, balance, level, xp, appearance")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    console.error("Erreur de chargement du profil :", error);
+    showNotification("Impossible de charger ton profil.");
+    return;
+  }
+
+  displayLoggedIn(user, data);
+}
+
+// -----------------------------------------
+// CREATION DE COMPTE
+// -----------------------------------------
+
+async function handleSignup() {
+  if (!supabase) return;
+
+  const email = authEmail?.value.trim();
+  const password = authPassword?.value;
+
+  if (!email || !password) {
+    showAuthMessage("Remplis ton adresse e-mail et ton mot de passe.", true);
+    return;
+  }
+
+  if (password.length < 6) {
+    showAuthMessage("Le mot de passe doit contenir au moins 6 caractères.", true);
+    return;
+  }
+
+  if (signupButton) signupButton.disabled = true;
+
+  showAuthMessage("Création du compte en cours...");
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    if (data.session && data.user) {
+      await loadPlayerProfile(data.user);
+      showNotification("Compte ZENTRO créé !");
+    } else {
+      showAuthMessage(
+        "Compte créé. Vérifie ton adresse e-mail si une confirmation est demandée."
+      );
+    }
+  } catch (error) {
+    console.error("Erreur d'inscription :", error);
+    showAuthMessage(error.message || "Impossible de créer le compte.", true);
+  } finally {
+    if (signupButton) signupButton.disabled = false;
+  }
+}
+
+// -----------------------------------------
+// CONNEXION
+// -----------------------------------------
+
+async function handleLogin() {
+  if (!supabase) return;
+
+  const email = authEmail?.value.trim();
+  const password = authPassword?.value;
+
+  if (!email || !password) {
+    showAuthMessage("Entre ton e-mail et ton mot de passe.", true);
+    return;
+  }
+
+  if (loginButton) loginButton.disabled = true;
+
+  showAuthMessage("Connexion en cours...");
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await loadPlayerProfile(data.user);
+
+    showNotification(
+      `Bienvenue à SUNCOAST, ${currentProfile?.username || "joueur"} !`
+    );
+  } catch (error) {
+    console.error("Erreur de connexion :", error);
+    showAuthMessage(error.message || "Connexion impossible.", true);
+  } finally {
+    if (loginButton) loginButton.disabled = false;
+  }
+}
+
+// -----------------------------------------
+// DECONNEXION
+// -----------------------------------------
+
+async function handleLogout() {
+  if (!supabase) return;
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    console.error("Erreur de déconnexion :", error);
+    showNotification("Erreur lors de la déconnexion.");
+    return;
+  }
+
+  displayLoggedOut();
+  showNotification("Déconnexion réussie.");
+}
+
+// -----------------------------------------
+// INITIALISATION SUPABASE
+// -----------------------------------------
+
+async function initializeSupabase() {
+  try {
+    const [supabaseLibrary, config] = await Promise.all([
+      import("https://esm.sh/@supabase/supabase-js@2"),
+      import("./supabase-config.js")
+    ]);
+
+    supabase = supabaseLibrary.createClient(
+      config.SUPABASE_URL,
+      config.SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const {
+      data: { session },
+      error
+    } = await supabase.auth.getSession();
+
+    if (error) throw error;
+
+    if (session?.user) {
+      await loadPlayerProfile(session.user);
+    } else {
+      displayLoggedOut();
+    }
+
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        displayLoggedOut();
+      }
+    });
+
+    console.log("ZENTRO LIFE - Version", APP_VERSION);
+    console.log("SUNCOAST - Connexion Supabase active");
+  } catch (error) {
+    console.error("Erreur d'initialisation :", error);
+    showNotification("Connexion aux services impossible.");
+  }
+}
+
+// -----------------------------------------
+// EVENEMENTS DE L'INTERFACE
+// -----------------------------------------
 
 if (exploreButton) {
   exploreButton.addEventListener("click", () => {
@@ -63,11 +585,7 @@ if (exploreButton) {
   });
 }
 
-// ============================================
-// SERVICES MENU
-// ============================================
-
-serviceButtons.forEach((button) => {
+document.querySelectorAll(".modules button").forEach((button) => {
   button.addEventListener("click", () => {
     const page = button.dataset.page;
 
@@ -76,280 +594,47 @@ serviceButtons.forEach((button) => {
       return;
     }
 
-    showNotification(page + " : module en préparation.");
+    showNotification(`${page} : module en préparation.`);
   });
 });
-
-// ============================================
-// SUPABASE
-// ============================================
-
-let supabase = null;
-let currentAuthMode = "login";
-
-function showAuthMessage(message, isError = false) {
-  if (!authMessage) return;
-
-  authMessage.textContent = message;
-  authMessage.style.color = isError ? "#ff7070" : "#ff3988";
-}
-
-function setAuthButtonsDisabled(disabled) {
-  if (loginButton) loginButton.disabled = disabled;
-  if (signupButton) signupButton.disabled = disabled;
-  if (logoutButton) logoutButton.disabled = disabled;
-}
-
-function displayLoggedOut() {
-  if (authSection) authSection.hidden = false;
-  if (playerSection) playerSection.hidden = true;
-
-  if (playerUsername) playerUsername.textContent = "JOUEUR";
-  if (playerEmail) playerEmail.textContent = "";
-
-  if (playerStat) playerStat.textContent = "NEW CITIZEN";
-  if (balanceStat) balanceStat.textContent = "100 000 Z$";
-}
-
-function displayLoggedIn(user, profile) {
-  if (authSection) authSection.hidden = true;
-  if (playerSection) playerSection.hidden = false;
-
-  const username = profile.username || "Zentro Citizen";
-  const balance = Number(profile.balance || 0);
-
-  if (playerUsername) {
-    playerUsername.textContent = username;
-  }
-
-  if (playerEmail) {
-    playerEmail.textContent = user.email || "";
-  }
-
-  if (playerStat) {
-    playerStat.textContent = username;
-  }
-
-  if (balanceStat) {
-    balanceStat.textContent =
-      balance.toLocaleString("fr-FR") + " Z$";
-  }
-}
-
-// ============================================
-// LOAD PLAYER PROFILE
-// ============================================
-
-async function loadPlayerProfile(user) {
-  if (!supabase || !user) return;
-
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("username, balance, level, xp")
-    .eq("id", user.id)
-    .single();
-
-  if (error || !profile) {
-    console.error("Erreur de chargement du profil :", error);
-
-    showAuthMessage(
-      "Compte connecté, mais profil introuvable. Vérifie le déclencheur Supabase.",
-      true
-    );
-
-    return;
-  }
-
-  displayLoggedIn(user, profile);
-
-  showAuthMessage("Bienvenue à SUNCOAST, " + profile.username + " !");
-}
-
-// ============================================
-// LOGIN / SIGNUP
-// ============================================
-
-async function handleAuthentication(mode) {
-  if (!supabase || !authEmail || !authPassword) {
-    showAuthMessage("Le système de connexion n'est pas disponible.", true);
-    return;
-  }
-
-  const email = authEmail.value.trim();
-  const password = authPassword.value;
-
-  if (!email || !password) {
-    showAuthMessage("Remplis ton adresse e-mail et ton mot de passe.", true);
-    return;
-  }
-
-  if (password.length < 8) {
-    showAuthMessage("Le mot de passe doit contenir au moins 8 caractères.", true);
-    return;
-  }
-
-  setAuthButtonsDisabled(true);
-  showAuthMessage(
-    mode === "signup"
-      ? "Création de ton compte en cours..."
-      : "Connexion en cours..."
-  );
-
-  try {
-    let result;
-
-    if (mode === "signup") {
-      result = await supabase.auth.signUp({
-        email,
-        password
-      });
-    } else {
-      result = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-    }
-
-    if (result.error) {
-      throw result.error;
-    }
-
-    const user = result.data.user;
-    const session = result.data.session;
-
-    if (!user) {
-      throw new Error("Impossible de récupérer le compte joueur.");
-    }
-
-    if (mode === "signup" && !session) {
-      showAuthMessage(
-        "Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse avant de te connecter."
-      );
-      return;
-    }
-
-    if (session) {
-      await loadPlayerProfile(user);
-      showNotification("Connexion réussie !");
-    }
-
-  } catch (error) {
-    console.error("Erreur d'authentification :", error);
-
-    showAuthMessage(
-      error.message || "Une erreur est survenue. Réessaie.",
-      true
-    );
-
-  } finally {
-    setAuthButtonsDisabled(false);
-  }
-}
-
-// ============================================
-// AUTHENTICATION EVENTS
-// ============================================
 
 if (authForm) {
   authForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    handleAuthentication("login");
+    handleLogin();
   });
 }
 
 if (signupButton) {
-  signupButton.addEventListener("click", () => {
-    handleAuthentication("signup");
-  });
+  signupButton.addEventListener("click", handleSignup);
 }
 
 if (logoutButton) {
-  logoutButton.addEventListener("click", async () => {
-    if (!supabase) return;
+  logoutButton.addEventListener("click", handleLogout);
+}
 
-    setAuthButtonsDisabled(true);
+if (generateCharacterButton) {
+  generateCharacterButton.addEventListener(
+    "click",
+    handleGenerateCharacter
+  );
+}
 
-    const { error } = await supabase.auth.signOut();
+if (saveCharacterButton) {
+  saveCharacterButton.addEventListener(
+    "click",
+    handleSaveCharacter
+  );
+}
 
-    setAuthButtonsDisabled(false);
-
-    if (error) {
-      showAuthMessage(error.message, true);
-      return;
-    }
-
-    displayLoggedOut();
-    showAuthMessage("Tu es maintenant déconnecté.");
-    showNotification("Déconnexion réussie.");
+if (editCharacterButton) {
+  editCharacterButton.addEventListener("click", () => {
+    openCharacterCreator(currentAppearance);
   });
 }
 
-// ============================================
-// INITIALIZE SUPABASE
-// ============================================
+// -----------------------------------------
+// DEMARRAGE
+// -----------------------------------------
 
-async function initializeSupabase() {
-  try {
-    showAuthMessage("Connexion aux services ZENTRO...");
-
-    const [supabaseLibrary, config] = await Promise.all([
-      import("https://esm.sh/@supabase/supabase-js@2"),
-      import("./supabase-config.js")
-    ]);
-
-    const { createClient } = supabaseLibrary;
-
-    supabase = createClient(
-      config.SUPABASE_URL,
-      config.SUPABASE_PUBLISHABLE_KEY
-    );
-
-    const { data, error } = await supabase.auth.getSession();
-
-    if (error) {
-      throw error;
-    }
-
-    if (data.session) {
-      await loadPlayerProfile(data.session.user);
-    } else {
-      displayLoggedOut();
-      showAuthMessage("Connecte-toi ou crée ton compte ZENTRO.");
-    }
-
-    supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
-        displayLoggedOut();
-      }
-    });
-
-    console.log("ZENTRO LIFE : Supabase connecté.");
-
-  } catch (error) {
-    console.error("Erreur Supabase :", error);
-
-    showAuthMessage(
-      "Impossible de contacter Supabase. Vérifie la configuration et ta connexion Internet.",
-      true
-    );
-  }
-}
-
-// ============================================
-// INITIALIZATION
-// ============================================
-
-function initializeZentroLife() {
-  console.log("--------------------------------");
-  console.log("ZENTRO LIFE");
-  console.log("Version: 0.2");
-  console.log("Location: SUNCOAST");
-  console.log("Status: INITIALIZED");
-  console.log("--------------------------------");
-
-  showNotification("Bienvenue dans ZENTRO LIFE.");
-
-  initializeSupabase();
-}
-
-initializeZentroLife();
+initializeSupabase();
