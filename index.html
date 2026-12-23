@@ -4,160 +4,409 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090D">
   <title>ZENTRO LIFE | SUNCOAST</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="./style.css">
 </head>
+
 <body>
 
-  <header>
-    <h2>ZENTRO <span>LIFE</span></h2>
-    <p>EXPLORE • DRIVE • LIVE • TOGETHER</p>
+  <!-- =====================================
+       NAVIGATION PRINCIPALE
+  ====================================== -->
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ZENTRO LIFE accueil">
+      <span class="brand-name">ZENTRO</span>
+      <span class="brand-life">LIFE</span>
+    </a>
+
+    <div class="topbar-center">
+      <span class="status-dot"></span>
+      SUNCOAST CITY
+    </div>
+
+    <a class="topbar-link" href="#account">ESPACE JOUEUR ↗</a>
   </header>
 
-  <main>
-    <section class="hero">
-      <p>WELCOME TO YOUR NEW LIFE</p>
-      <h1>EXPLORE.<br>DRIVE.<br><span>LIVE.</span></h1>
-      <p>Une nouvelle vie commence à SUNCOAST.</p>
-      <button id="exploreBtn">EXPLORER SUNCOAST →</button>
-    </section>
+  <div class="app-layout">
 
-    <!-- PLAYER AUTHENTICATION -->
-    <section class="dashboard" id="account">
-      <h2>ESPACE JOUEUR</h2>
+    <!-- MENU LATERAL -->
 
-      <div id="authSection">
-        <p>Crée ton compte ou connecte-toi pour retrouver ta progression.</p>
+    <aside class="sidebar">
 
-        <form id="authForm">
-          <label for="authEmail">Adresse e-mail</label>
-          <input
-            type="email"
-            id="authEmail"
-            placeholder="ton@email.com"
-            autocomplete="email"
-            required
-          >
+      <div class="sidebar-heading">NAVIGATION</div>
 
-          <label for="authPassword">Mot de passe</label>
-          <input
-            type="password"
-            id="authPassword"
-            placeholder="Mot de passe"
-            autocomplete="current-password"
-            minlength="8"
-            required
-          >
+      <nav class="modules">
 
-          <button type="submit" id="loginBtn">SE CONNECTER</button>
-          <button type="button" id="signupBtn">CRÉER UN COMPTE</button>
-        </form>
+        <button class="nav-item active" data-page="Accueil">
+          <span class="nav-icon">⌂</span>
+          <span>ACCUEIL</span>
+        </button>
+
+        <button class="nav-item" data-page="Profil">
+          <span class="nav-icon">♙</span>
+          <span>PERSONNAGE</span>
+        </button>
+
+        <button class="nav-item" data-page="Garage">
+          <span class="nav-icon">◇</span>
+          <span>MON GARAGE</span>
+        </button>
+
+        <button class="nav-item" data-page="Concessionnaire">
+          <span class="nav-icon">▰</span>
+          <span>CONCESSIONNAIRE</span>
+        </button>
+
+        <button class="nav-item" data-page="Immobilier">
+          <span class="nav-icon">⌂</span>
+          <span>IMMOBILIER</span>
+        </button>
+
+        <button class="nav-item" data-page="Carte SUNCOAST">
+          <span class="nav-icon">◎</span>
+          <span>CARTE DE LA VILLE</span>
+        </button>
+
+        <button class="nav-item" data-page="Économie">
+          <span class="nav-icon">＄</span>
+          <span>ÉCONOMIE</span>
+        </button>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-heading">UNIVERS</div>
+        <div class="city-status">
+          <span class="status-dot"></span>
+          SUNCOAST
+          <small>VILLE CONNECTÉE</small>
+        </div>
       </div>
 
-      <!-- CONNECTED PLAYER -->
-      <div id="playerSection" hidden>
-        <h3 id="playerUsername">JOUEUR</h3>
-        <p id="playerEmail"></p>
+    </aside>
 
-        <!-- CHARACTER CREATOR -->
-        <section id="characterCreator" hidden>
-          <h2>CRÉATION DU PERSONNAGE</h2>
+    <!-- CONTENU PRINCIPAL -->
 
-          <p>
-            Bienvenue à SUNCOAST ! Crée ton identité et choisis ton style.
+    <main class="main-content">
+
+      <!-- ACCUEIL -->
+
+      <section class="hero" id="home">
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+
+          <div class="eyebrow">
+            <span class="status-dot"></span>
+            BIENVENUE DANS TON NOUVEL UNIVERS
+          </div>
+
+          <p class="hero-location">FLORIDE • ÉTATS-UNIS</p>
+
+          <h1>
+            YOUR LIFE.<br>
+            YOUR <span>CITY.</span>
+          </h1>
+
+          <p class="hero-description">
+            Explore SUNCOAST, construis ton histoire,
+            conduis tes rêves et vis sans limites.
           </p>
 
-          <div id="characterPreview" aria-live="polite">
-            <div id="characterAvatar">👤</div>
-            <h3 id="characterName">TON PERSONNAGE</h3>
-            <p id="characterDescription">
-              Génère ton apparence pour commencer.
+          <button id="exploreBtn" class="primary-button">
+            ENTRER DANS SUNCOAST
+            <span>→</span>
+          </button>
+
+        </div>
+
+        <div class="hero-bottom">
+          <span>SUNCOAST METROPOLITAN AREA</span>
+          <span>EST. ZENTRO LIFE</span>
+        </div>
+
+      </section>
+
+      <!-- ESPACE JOUEUR -->
+
+      <section class="section-block" id="account">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">IDENTITÉ NUMÉRIQUE</p>
+            <h2>ESPACE JOUEUR</h2>
+          </div>
+
+          <span class="section-number">01 / PROFILE</span>
+        </div>
+
+        <!-- CONNEXION -->
+
+        <div id="authSection" class="account-panel">
+
+          <div class="account-intro">
+            <h3>REJOINS SUNCOAST</h3>
+            <p>
+              Connecte-toi pour retrouver ton personnage
+              et poursuivre ton aventure.
             </p>
           </div>
 
-          <div class="character-options">
-            <label for="characterGender">GENRE DU PERSONNAGE</label>
-            <select id="characterGender">
-              <option value="male">Masculin</option>
-              <option value="female">Féminin</option>
-            </select>
+          <form id="authForm">
 
-            <label for="characterStyle">STYLE VESTIMENTAIRE</label>
-            <select id="characterStyle">
-              <option value="streetwear">Streetwear</option>
-              <option value="luxury">Luxe</option>
-              <option value="casual">Casual</option>
-              <option value="sport">Sport</option>
-              <option value="elegant">Élégant</option>
-            </select>
+            <label for="authEmail">ADRESSE E-MAIL</label>
 
-            <button type="button" id="generateCharacterBtn">
-              GÉNÉRER MON APPARENCE
+            <input
+              type="email"
+              id="authEmail"
+              placeholder="ton@email.com"
+              autocomplete="email"
+              required
+            >
+
+            <label for="authPassword">MOT DE PASSE</label>
+
+            <input
+              type="password"
+              id="authPassword"
+              placeholder="Ton mot de passe"
+              autocomplete="current-password"
+              minlength="8"
+              required
+            >
+
+            <button type="submit" id="loginBtn">
+              SE CONNECTER
             </button>
 
-            <button type="button" id="saveCharacterBtn">
-              VALIDER MON PERSONNAGE
+            <button type="button" id="signupBtn">
+              CRÉER UN COMPTE
             </button>
+
+          </form>
+
+        </div>
+
+        <!-- JOUEUR CONNECTÉ -->
+
+        <div id="playerSection" hidden>
+
+          <div class="player-panel">
+
+            <div class="player-identity">
+              <div class="player-symbol">♙</div>
+
+              <div>
+                <p class="eyebrow">CITOYEN DE SUNCOAST</p>
+                <h3 id="playerUsername">ZENTRO PLAYER</h3>
+                <p id="playerEmail"></p>
+              </div>
+            </div>
+
+            <div class="player-balance">
+              <span>PORTEFEUILLE</span>
+              <strong id="balanceStat">100 000 Z$</strong>
+            </div>
+
           </div>
-        </section>
 
-        <!-- SAVED CHARACTER -->
-        <section id="savedCharacter" hidden>
-          <h2>MON PERSONNAGE</h2>
-          <div id="savedCharacterAvatar">👤</div>
-          <h3 id="savedCharacterName"></h3>
-          <p id="savedCharacterDescription"></p>
-          <button type="button" id="editCharacterBtn">
-            MODIFIER MON PERSONNAGE
+          <!-- CREATION DU PERSONNAGE -->
+
+          <section id="characterCreator" hidden>
+
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">PERSONNALISATION</p>
+                <h2>CRÉATION DU PERSONNAGE</h2>
+              </div>
+            </div>
+
+            <p class="character-intro">
+              Crée ton identité et choisis ton style avant
+              de commencer ta nouvelle vie à SUNCOAST.
+            </p>
+
+            <div id="characterPreview">
+
+              <div id="characterAvatar">👤</div>
+
+              <h3 id="characterName">TON PERSONNAGE</h3>
+
+              <p id="characterDescription">
+                Génère ton apparence pour commencer.
+              </p>
+
+            </div>
+
+            <div class="character-options">
+
+              <label for="characterGender">
+                GENRE DU PERSONNAGE
+              </label>
+
+              <select id="characterGender">
+                <option value="male">Masculin</option>
+                <option value="female">Féminin</option>
+              </select>
+
+              <label for="characterStyle">
+                STYLE VESTIMENTAIRE
+              </label>
+
+              <select id="characterStyle">
+                <option value="streetwear">Streetwear</option>
+                <option value="luxury">Luxe</option>
+                <option value="casual">Casual</option>
+                <option value="sport">Sport</option>
+                <option value="elegant">Élégant</option>
+              </select>
+
+              <button type="button" id="generateCharacterBtn">
+                GÉNÉRER MON APPARENCE
+              </button>
+
+              <button type="button" id="saveCharacterBtn">
+                VALIDER MON PERSONNAGE
+              </button>
+
+            </div>
+
+          </section>
+
+          <!-- PERSONNAGE SAUVEGARDE -->
+
+          <section id="savedCharacter" hidden>
+
+            <p class="eyebrow">TON IDENTITÉ À SUNCOAST</p>
+            <h2>MON PERSONNAGE</h2>
+
+            <div id="savedCharacterAvatar">👤</div>
+
+            <h3 id="savedCharacterName"></h3>
+
+            <p id="savedCharacterDescription"></p>
+
+            <button type="button" id="editCharacterBtn">
+              MODIFIER MON PERSONNAGE
+            </button>
+
+          </section>
+
+          <button type="button" id="logoutBtn">
+            SE DÉCONNECTER
           </button>
-        </section>
 
-        <button type="button" id="logoutBtn">SE DÉCONNECTER</button>
-      </div>
+        </div>
 
-      <p id="authMessage" role="status" aria-live="polite"></p>
-    </section>
+        <p id="authMessage" role="status" aria-live="polite"></p>
 
-    <!-- PLAYER DASHBOARD -->
-    <section class="dashboard">
-      <h2>TABLEAU DE BORD</h2>
+      </section>
 
-      <div class="stats">
-        <article>
-          <small>JOUEUR</small>
-          <h3 id="playerStat">NEW CITIZEN</h3>
-        </article>
+      <!-- TABLEAU DE BORD -->
 
-        <article>
-          <small>ARGENT</small>
-          <h3 id="balanceStat">100 000 Z$</h3>
-        </article>
+      <section class="section-block">
 
-        <article>
-          <small>GARAGE</small>
-          <h3 id="garageStat">0 VÉHICULE</h3>
-        </article>
-      </div>
+        <div class="section-heading">
 
-      <h2 class="services-title">LES SERVICES</h2>
+          <div>
+            <p class="eyebrow">TA PROGRESSION</p>
+            <h2>TABLEAU DE BORD</h2>
+          </div>
 
-      <div class="modules">
-        <button data-page="Profil">♙ PROFIL</button>
-        <button data-page="Garage">🚘 GARAGE</button>
-        <button data-page="Concessionnaire">🏎 DEALERSHIP</button>
-        <button data-page="Immobilier">⌂ IMMOBILIER</button>
-        <button data-page="Carte SUNCOAST">◎ MAP</button>
-        <button data-page="Économie">＄ ÉCONOMIE</button>
-      </div>
-    </section>
-  </main>
+          <span class="section-number">02 / OVERVIEW</span>
 
-  <footer>
-    ZENTRO LIFE © 2026
-  </footer>
+        </div>
 
-  <div id="notification"></div>
+        <div class="stats">
 
-  <script src="script.js"></script>
+          <article class="stat-card">
+            <span class="stat-label">JOUEUR</span>
+            <h3 id="playerStat">NEW CITIZEN</h3>
+            <span class="stat-detail">IDENTITÉ SUNCOAST</span>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">ARGENT</span>
+            <h3 id="balanceStat">100 000 Z$</h3>
+            <span class="stat-detail">PORTEFEUILLE</span>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">GARAGE</span>
+            <h3 id="garageStat">0 VÉHICULE</h3>
+            <span class="stat-detail">COLLECTION AUTOMOBILE</span>
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- SERVICES -->
+
+      <section class="section-block">
+
+        <div class="section-heading">
+
+          <div>
+            <p class="eyebrow">DÉCOUVRE TON UNIVERS</p>
+            <h2>TES DESTINATIONS</h2>
+          </div>
+
+          <span class="section-number">03 / CITY LIFE</span>
+
+        </div>
+
+        <div class="destination-grid">
+
+          <article class="destination-card">
+            <span class="destination-number">01</span>
+            <h3>GARAGE</h3>
+            <p>Retrouve et personnalise tes véhicules.</p>
+            <span class="destination-arrow">↗</span>
+          </article>
+
+          <article class="destination-card">
+            <span class="destination-number">02</span>
+            <h3>DEALERSHIP</h3>
+            <p>Découvre les véhicules disponibles.</p>
+            <span class="destination-arrow">↗</span>
+          </article>
+
+          <article class="destination-card">
+            <span class="destination-number">03</span>
+            <h3>IMMOBILIER</h3>
+            <p>Construis ton patrimoine à SUNCOAST.</p>
+            <span class="destination-arrow">↗</span>
+          </article>
+
+          <article class="destination-card">
+            <span class="destination-number">04</span>
+            <h3>CARTE</h3>
+            <p>Explore les quartiers de la ville.</p>
+            <span class="destination-arrow">↗</span>
+          </article>
+
+        </div>
+
+      </section>
+
+      <footer class="main-footer">
+        <span>ZENTRO LIFE © 2026</span>
+        <span>EXPLORE • DRIVE • LIVE • TOGETHER</span>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <!-- NOTIFICATION -->
+
+  <div id="notification" role="status" aria-live="polite"></div>
+
+  <script src="./script.js"></script>
+
 </body>
 </html>
