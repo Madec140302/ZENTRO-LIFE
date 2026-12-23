@@ -1,10 +1,10 @@
 
 /* =========================================
    ZENTRO LIFE - SCRIPT PRINCIPAL
-   Version 0.3
+   Version 0.4
 ========================================= */
 
-const APP_VERSION = "0.3";
+const APP_VERSION = "0.4";
 
 // -----------------------------------------
 // ELEMENTS DE L'INTERFACE
@@ -26,7 +26,7 @@ const authMessage = document.getElementById("authMessage");
 const playerUsername = document.getElementById("playerUsername");
 const playerEmail = document.getElementById("playerEmail");
 const playerStat = document.getElementById("playerStat");
-const balanceStat = document.getElementById("balanceStat");
+const balanceStats = document.querySelectorAll("#balanceStat");
 const garageStat = document.getElementById("garageStat");
 
 // Créateur de personnage
@@ -46,6 +46,15 @@ const savedCharacterName = document.getElementById("savedCharacterName");
 const savedCharacterDescription = document.getElementById("savedCharacterDescription");
 const editCharacterButton = document.getElementById("editCharacterBtn");
 
+// Navigation
+const navigationButtons = document.querySelectorAll(
+  ".modules button, .nav-item"
+);
+
+const mainContent = document.querySelector(".main-content");
+const heroSection = document.querySelector(".hero");
+const accountSection = document.getElementById("account");
+
 // -----------------------------------------
 // VARIABLES
 // -----------------------------------------
@@ -55,6 +64,8 @@ let currentUser = null;
 let currentProfile = null;
 let currentAppearance = null;
 let isSavingCharacter = false;
+let currentPage = "accueil";
+let pageView = null;
 
 // -----------------------------------------
 // NOTIFICATIONS
@@ -95,8 +106,18 @@ function isValidAppearance(appearance) {
     appearance &&
     typeof appearance === "object" &&
     ["male", "female"].includes(appearance.gender) &&
-    ["streetwear", "luxury", "casual", "sport", "elegant"].includes(appearance.style)
+    ["streetwear", "luxury", "casual", "sport", "elegant"].includes(
+      appearance.style
+    )
   );
+}
+
+function normalizePageName(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 }
 
 // -----------------------------------------
@@ -389,9 +410,9 @@ function displayLoggedIn(user, profile) {
     playerStat.textContent = `Niveau ${profile.level || 1}`;
   }
 
-  if (balanceStat) {
-    balanceStat.textContent = formatMoney(profile.balance);
-  }
+  balanceStats.forEach((element) => {
+    element.textContent = formatMoney(profile.balance);
+  });
 
   if (garageStat) {
     garageStat.textContent = "0 véhicule";
@@ -436,12 +457,18 @@ async function handleSignup() {
   const password = authPassword?.value;
 
   if (!email || !password) {
-    showAuthMessage("Remplis ton adresse e-mail et ton mot de passe.", true);
+    showAuthMessage(
+      "Remplis ton adresse e-mail et ton mot de passe.",
+      true
+    );
     return;
   }
 
   if (password.length < 6) {
-    showAuthMessage("Le mot de passe doit contenir au moins 6 caractères.", true);
+    showAuthMessage(
+      "Le mot de passe doit contenir au moins 6 caractères.",
+      true
+    );
     return;
   }
 
@@ -467,7 +494,10 @@ async function handleSignup() {
     }
   } catch (error) {
     console.error("Erreur d'inscription :", error);
-    showAuthMessage(error.message || "Impossible de créer le compte.", true);
+    showAuthMessage(
+      error.message || "Impossible de créer le compte.",
+      true
+    );
   } finally {
     if (signupButton) signupButton.disabled = false;
   }
@@ -533,6 +563,265 @@ async function handleLogout() {
 }
 
 // -----------------------------------------
+// CREATION DES PAGES DE NAVIGATION
+// -----------------------------------------
+
+function initializePageView() {
+  if (!mainContent || pageView) return;
+
+  pageView = document.createElement("section");
+  pageView.id = "zentroPageView";
+  pageView.className = "section-block";
+  pageView.hidden = true;
+
+  if (accountSection) {
+    mainContent.insertBefore(pageView, accountSection);
+  } else {
+    mainContent.appendChild(pageView);
+  }
+}
+
+function createModuleCard(title, description, status = "EN DÉVELOPPEMENT") {
+  const card = document.createElement("article");
+  card.className = "destination-card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = description;
+
+  const statusText = document.createElement("span");
+  statusText.textContent = status;
+
+  card.append(heading, paragraph, statusText);
+
+  return card;
+}
+
+function renderModulePage(page) {
+  if (!pageView) return;
+
+  pageView.replaceChildren();
+
+  const content = {
+    garage: {
+      title: "MON GARAGE",
+      subtitle: "Ton espace automobile personnel.",
+      cards: [
+        [
+          "Collection de véhicules",
+          "Tes voitures possédées seront affichées ici."
+        ],
+        [
+          "Personnalisation",
+          "Prépare tes futures modifications et améliorations."
+        ],
+        [
+          "Entretien",
+          "Un espace dédié à la gestion de tes véhicules."
+        ]
+      ]
+    },
+
+    concessionnaire: {
+      title: "CONCESSIONNAIRE",
+      subtitle: "Découvre les véhicules disponibles à SUNCOAST.",
+      cards: [
+        [
+          "Concession automobile",
+          "Les catalogues de véhicules seront disponibles ici."
+        ],
+        [
+          "Véhicules premium",
+          "Un espace consacré aux modèles haut de gamme."
+        ],
+        [
+          "Essais automobiles",
+          "Les essais et découvertes de véhicules arriveront ici."
+        ]
+      ]
+    },
+
+    immobilier: {
+      title: "IMMOBILIER",
+      subtitle: "Construis ton patrimoine à SUNCOAST.",
+      cards: [
+        [
+          "Appartements",
+          "Découvre les futurs logements disponibles."
+        ],
+        [
+          "Maisons",
+          "Prépare l'achat de ta future propriété."
+        ],
+        [
+          "Propriétés de luxe",
+          "Les résidences prestigieuses de SUNCOAST."
+        ]
+      ]
+    },
+
+    carte: {
+      title: "CARTE DE SUNCOAST",
+      subtitle: "Explore les différents quartiers de la ville.",
+      cards: [
+        ["Downtown", "Le centre urbain et ses gratte-ciel."],
+        ["Ocean Beach", "Les plages, les palmiers et le littoral."],
+        ["Luxury Island", "Le quartier des propriétés prestigieuses."],
+        ["Motor District", "Le rendez-vous des passionnés automobiles."],
+        ["Residential City", "Les quartiers résidentiels."],
+        ["Industrial Zone", "La zone industrielle et ses infrastructures."],
+        ["International Airport", "L'aéroport international de SUNCOAST."]
+      ]
+    },
+
+    economie: {
+      title: "ÉCONOMIE",
+      subtitle: "Gère ton argent et développe ton patrimoine.",
+      cards: [
+        [
+          "Solde personnel",
+          `Ton compte possède actuellement ${formatMoney(currentProfile?.balance)}.`
+        ],
+        [
+          "Activités professionnelles",
+          "Les métiers et revenus seront développés ici."
+        ],
+        [
+          "Transactions",
+          "L'historique de tes opérations sera disponible ici."
+        ]
+      ]
+    }
+  };
+
+  const module = content[page];
+
+  if (!module) return;
+
+  const heading = document.createElement("h2");
+  heading.textContent = module.title;
+
+  const subtitle = document.createElement("p");
+  subtitle.textContent = module.subtitle;
+
+  const grid = document.createElement("div");
+  grid.className = "destination-grid";
+
+  module.cards.forEach(([title, description]) => {
+    grid.appendChild(createModuleCard(title, description));
+  });
+
+  pageView.append(heading, subtitle, grid);
+}
+
+// -----------------------------------------
+// NAVIGATION PRINCIPALE
+// -----------------------------------------
+
+function navigateToPage(rawPage) {
+  const label = normalizePageName(rawPage);
+
+  let page = "accueil";
+
+  if (label.includes("personnage") || label.includes("profil")) {
+    page = "personnage";
+  } else if (label.includes("garage")) {
+    page = "garage";
+  } else if (label.includes("concessionnaire")) {
+    page = "concessionnaire";
+  } else if (label.includes("immobilier")) {
+    page = "immobilier";
+  } else if (label.includes("carte") || label.includes("ville")) {
+    page = "carte";
+  } else if (label.includes("economie")) {
+    page = "economie";
+  } else if (label.includes("accueil")) {
+    page = "accueil";
+  }
+
+  currentPage = page;
+
+  navigationButtons.forEach((button) => {
+    const buttonPage = normalizePageName(
+      button.dataset.page || button.textContent
+    );
+
+    const isActive =
+      button === [...navigationButtons].find((item) => {
+        const itemLabel = normalizePageName(
+          item.dataset.page || item.textContent
+        );
+
+        if (page === "personnage") {
+          return itemLabel.includes("personnage") ||
+            itemLabel.includes("profil");
+        }
+
+        if (page === "carte") {
+          return itemLabel.includes("carte") ||
+            itemLabel.includes("ville");
+        }
+
+        return itemLabel.includes(page);
+      });
+
+    button.classList.toggle("active", isActive);
+
+    if (isActive) {
+      button.setAttribute("aria-current", "page");
+    } else {
+      button.removeAttribute("aria-current");
+    }
+  });
+
+  if (heroSection) {
+    heroSection.hidden = page !== "accueil";
+  }
+
+  if (accountSection) {
+    accountSection.hidden =
+      page !== "accueil" && page !== "personnage";
+  }
+
+  if (pageView) {
+    pageView.hidden =
+      page === "accueil" || page === "personnage";
+  }
+
+  if (page === "personnage") {
+    if (!currentUser) {
+      showNotification("Connecte-toi pour accéder à ton personnage.");
+      if (accountSection) accountSection.hidden = false;
+      authSection?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    if (accountSection) {
+      accountSection.hidden = false;
+      accountSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    return;
+  }
+
+  if (page !== "accueil") {
+    renderModulePage(page);
+  }
+
+  if (mainContent) {
+    mainContent.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+}
+
+// -----------------------------------------
 // INITIALISATION SUPABASE
 // -----------------------------------------
 
@@ -561,7 +850,7 @@ async function initializeSupabase() {
       displayLoggedOut();
     }
 
-    supabase.auth.onAuthStateChange((event, session) => {
+    supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         displayLoggedOut();
       }
@@ -579,22 +868,19 @@ async function initializeSupabase() {
 // EVENEMENTS DE L'INTERFACE
 // -----------------------------------------
 
+initializePageView();
+
 if (exploreButton) {
   exploreButton.addEventListener("click", () => {
     showNotification("Bienvenue à SUNCOAST !");
+    navigateToPage("personnage");
   });
 }
 
-document.querySelectorAll(".modules button").forEach((button) => {
+navigationButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    const page = button.dataset.page;
-
-    if (!page) {
-      showNotification("Service indisponible.");
-      return;
-    }
-
-    showNotification(`${page} : module en préparation.`);
+    const page = button.dataset.page || button.textContent;
+    navigateToPage(page);
   });
 });
 
